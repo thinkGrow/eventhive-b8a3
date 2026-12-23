@@ -55,3 +55,21 @@ CREATE TABLE bookings (
     created_at     TIMESTAMPTZ   NOT NULL DEFAULT now(),
     updated_at     TIMESTAMPTZ   NOT NULL DEFAULT now()
 );
+
+-- ---------------------------------------------------------------------
+-- A new event starts with all seats available
+-- (fills available_seats from total_seats when it is not given)
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION set_initial_available_seats()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.available_seats IS NULL THEN
+        NEW.available_seats := NEW.total_seats;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_events_initial_seats
+BEFORE INSERT ON events
+FOR EACH ROW EXECUTE FUNCTION set_initial_available_seats();
