@@ -40,3 +40,18 @@ CREATE TABLE events (
     CONSTRAINT events_available_seats_range
         CHECK (available_seats BETWEEN 0 AND total_seats)
 );
+
+-- ---------------------------------------------------------------------
+-- bookings
+-- ---------------------------------------------------------------------
+CREATE TABLE bookings (
+    id             INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    event_id       INT           NOT NULL REFERENCES events (id),
+    attendee_id    INT           NOT NULL REFERENCES users (id),
+    tickets_booked INT           NOT NULL CHECK (tickets_booked >= 1),
+    total_price    NUMERIC(10,2) NOT NULL CHECK (total_price >= 0), -- price snapshot at booking time
+    status         VARCHAR(20)   NOT NULL DEFAULT 'confirmed'
+                   CHECK (status IN ('confirmed', 'cancelled')),
+    created_at     TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    updated_at     TIMESTAMPTZ   NOT NULL DEFAULT now()
+);
