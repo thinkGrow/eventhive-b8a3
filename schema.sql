@@ -73,3 +73,26 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trg_events_initial_seats
 BEFORE INSERT ON events
 FOR EACH ROW EXECUTE FUNCTION set_initial_available_seats();
+
+-- ---------------------------------------------------------------------
+-- Refresh updated_at whenever a row changes
+-- ---------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION set_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at := now();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_users_updated_at
+BEFORE UPDATE ON users
+FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER trg_events_updated_at
+BEFORE UPDATE ON events
+FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER trg_bookings_updated_at
+BEFORE UPDATE ON bookings
+FOR EACH ROW EXECUTE FUNCTION set_updated_at();
